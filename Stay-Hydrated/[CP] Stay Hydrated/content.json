@@ -1,0 +1,31 @@
+{
+  "Format": "2.9.0",
+  "Changes": [
+    {
+      "LogName": "Water drinks, shops, and hydration buffs",
+      "Action": "Include",
+      "FromFile": "code/water.json"
+    },
+    {
+      "LogName": "Sinks for collecting water",
+      "Action": "EditData",
+      "Target": "Mods/NatrollEXE.TileMarker/Categories",
+      "Entries": {
+        "NatrollEXE.StayHydrated/WaterSinks": {
+          "DisplayName": "{{i18n:tile-marker.water-sinks}}",
+          "Interaction": {
+            "Button": "MouseX1",
+            "ConfigurableButton": true,
+            "ButtonConfigName": "{{i18n:tile-marker.water-button.name}}",
+            "ButtonConfigTooltip": "{{i18n:tile-marker.water-button.description}}",
+            "Target": "Facing",
+            "SuppressButton": true,
+            "Actions": [
+              "AddItem (O)SiL.IcedWaterCup 1"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

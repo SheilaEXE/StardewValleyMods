@@ -1,0 +1,7 @@
+{
+  "config.glass-stamina-savings.name": "Glass stamina savings",
+  "config.glass-stamina-savings.description": "The percentage of tool stamina saved while +1 Freshness is active.",
+  "config.bottle-stamina-savings.name": "Bottle stamina savings",
+  "config.bottle-stamina-savings.description": "The percentage of tool stamina saved while +2 Freshness is active.",
+  "tooltip.freshness": "+{{value}} Freshness"
+}

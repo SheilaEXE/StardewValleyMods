@@ -1,0 +1,24 @@
+{
+  "Name": "Stay Hydrated!",
+  "Author": "NatrollEXE",
+  "Version": "1.0.1",
+  "Description": "Adds drinkable water and hydration effects.",
+  "UniqueID": "NatrollEXE.StayHydrated",
+  "EntryDll": "StayHydrated.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": ["Nexus:52721"],
+  "Dependencies": [
+    {
+      "UniqueID": "Pathoschild.ContentPatcher",
+      "IsRequired": true
+    },
+    {
+      "UniqueID": "spacechase0.GenericModConfigMenu",
+      "IsRequired": false
+    },
+    {
+      "UniqueID": "Kana.WeatherWonders",
+      "IsRequired": false
+    }
+  ]
+}
