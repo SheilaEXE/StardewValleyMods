@@ -19,4 +19,3 @@ The current versions of my original code and content in each folder are licensed
 | Stay Hydrated! | [Stay-Hydrated](Stay-Hydrated/) | No GitHub release yet |
 | TileMarker | [TileMarker](TileMarker/) | [v1.1.0](https://github.com/SheilaEXE/StardewValleyMods/releases/tag/TileMarker/v1.1.0) |
 
-See [all releases](https://github.com/SheilaEXE/StardewValleyMods/releases) for older versions. Download the mod ZIP from a release page; the repository's source ZIP is not an installable mod package. Each imported folder keeps the commit history of its original repository's default branch.
