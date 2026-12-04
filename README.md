@@ -14,7 +14,7 @@ The current versions of my original code and content in each folder are licensed
 | [Looking At Sebastian](Looking-At-Sebastian/) — v1.0.0 | — |
 | [Lots of Kisses](Lots-of-Kisses/) — v1.1.0 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/49113) |
 | [NPC Come To Me](NPCComeToMe/) — v1.0.0 | — |
-| [Outfit Reactions](Outfit-Reactions/) — v1.0.0-beta.1 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/47172) |
+| [Outfit Reactions](Outfit-Reactions/) — v1.0.0-beta.1 | — |
 | [Shop Quantity Selector](Shop-Quantity-Selector/) — v0.1.0 | — |
 | [Stay Hydrated!](Stay-Hydrated/) — v1.0.1 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/52721) |
 | [TileMarker](TileMarker/) — v1.1.2 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/49175) |
