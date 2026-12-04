@@ -1,0 +1,11 @@
+{
+  "item.water-cup.name": "Copo com Água Gelada",
+  "item.water-cup.description": "Um copo de água bem gelada. Simples, refrescante e revigorante.",
+  "item.water-bottle.name": "Garrafa com Água Gelada",
+  "item.water-bottle.description": "Uma garrafa de água bem gelada. Perfeita para se refrescar em dias quentes.",
+  "buff.freshness.cup": "+1 Frescor",
+  "buff.freshness.bottle": "+2 Frescor",
+  "tile-marker.water-sinks": "Pias do Stay Hydrated!",
+  "tile-marker.water-button.name": "Stay Hydrated!",
+  "tile-marker.water-button.description": "Escolha o botão para pegar água nas pias marcadas."
+}

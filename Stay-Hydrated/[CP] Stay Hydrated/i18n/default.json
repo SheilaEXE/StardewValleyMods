@@ -1,0 +1,11 @@
+{
+  "item.water-cup.name": "Glass of Iced Water",
+  "item.water-cup.description": "A refreshing glass of ice-cold water.",
+  "item.water-bottle.name": "Bottle of Iced Water",
+  "item.water-bottle.description": "A bottle of ice-cold water, perfect for hot days.",
+  "buff.freshness.cup": "+1 Freshness",
+  "buff.freshness.bottle": "+2 Freshness",
+  "tile-marker.water-sinks": "Stay Hydrated! sinks",
+  "tile-marker.water-button.name": "Stay Hydrated!",
+  "tile-marker.water-button.description": "Choose the button used to get water from marked sinks."
+}

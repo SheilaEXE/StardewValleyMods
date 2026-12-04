@@ -1,0 +1,21 @@
+{
+  "Name": "Home Dialogues",
+  "Author": "NatrollEXE",
+  "Version": "1.0.0",
+  "Description": "Adds seasonal at-home spouse dialogue and gifts.",
+  "UniqueID": "NatrollEXE.HomeDialogues",
+  "EntryDll": "HomeDialogues.dll",
+  "MinimumApiVersion": "4.0.0",
+  "UpdateKeys": [],
+  "Dependencies": [
+    {
+      "UniqueID": "Pathoschild.ContentPatcher",
+      "IsRequired": true
+    },
+    {
+      "UniqueID": "NatrollEXE.StayHydrated.ContentPack",
+      "MinimumVersion": "1.0.0",
+      "IsRequired": true
+    }
+  ]
+}
