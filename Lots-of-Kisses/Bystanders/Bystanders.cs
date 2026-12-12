@@ -969,8 +969,7 @@ namespace LotsOfKisses
         /// <summary>
         /// 10% independent chance for a noticing bystander to say a short reaction line above
         /// their head. Uses the NPC's own "Reaction&lt;Name&gt;" lines when available (e.g. ReactionAbigail),
-        /// falls back to the generic "CrowdReaction" pool for NPCs without personalized lines
-        /// (custom/SVE NPCs), and uses "CrowdReaction.Child" for children instead.
+        /// then falls back to "CrowdReaction.Child" for children or "CrowdReaction" for adults.
         /// </summary>
         private void TryShowCrowdReactionLine(BystanderSnapshot snapshot)
         {
@@ -987,21 +986,13 @@ namespace LotsOfKisses
             if (activeCrowdReactionSpeakerCount >= MaxConcurrentCrowdReactionSpeakers)
                 return;
 
-            string line;
+            // "Reaction<Name>" has no separator between the prefix and the NPC name
+            // (e.g. "ReactionAbigail.1"), unlike the mod's usual "{prefix}.{name}.{n}" pattern.
+            string line = GetSimpleDialogueLineNoRepeat(npc, $"Reaction{npc.Name}");
 
-            if (IsChildNpc(npc))
-            {
-                line = GetSimpleDialogueLineNoRepeat(npc, "CrowdReaction.Child");
-            }
-            else
-            {
-                // "Reaction<Name>" has no separator between the prefix and the NPC name
-                // (e.g. "ReactionAbigail.1"), unlike the mod's usual "{prefix}.{name}.{n}" pattern.
-                line = GetSimpleDialogueLineNoRepeat(npc, $"Reaction{npc.Name}");
-
-                if (string.IsNullOrEmpty(line))
-                    line = GetSimpleDialogueLineNoRepeat(npc, "CrowdReaction");
-            }
+            if (string.IsNullOrEmpty(line))
+                line = GetSimpleDialogueLineNoRepeat(npc,
+                    IsChildNpc(npc) ? "CrowdReaction.Child" : "CrowdReaction");
 
             if (!string.IsNullOrEmpty(line))
             {
