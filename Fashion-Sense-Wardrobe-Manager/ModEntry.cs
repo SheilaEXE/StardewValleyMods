@@ -48,6 +48,7 @@ internal sealed class ModEntry : Mod
     private ElegantFarmerBodyManager _elegantBody = null!;
     private IndoorOutfitAdjustmentManager _indoorAdjustments = null!;
     private ImmediateOutfitPersistence _immediateOutfits = null!;
+    private SaveSelectionAppearance _saveSelectionAppearance = null!;
     private OutfitPreviewRenderer _renderer        = null!;
     private bool _scheduleEvaluationQueued;
     private int _scheduleEvaluationTicks;
@@ -91,6 +92,14 @@ internal sealed class ModEntry : Mod
         _renderer = new OutfitPreviewRenderer(Monitor, _cosmeticShoeManager, _sleeveManager);
         _scheduleEvaluator = new ScheduleEvaluator(_scheduleManager, _tagManager, _indoorAdjustments, _renderer, Monitor);
         I18n.Init(helper.Translation);
+        try
+        {
+            _saveSelectionAppearance = new SaveSelectionAppearance(helper, Monitor);
+        }
+        catch (Exception ex)
+        {
+            Monitor.Log($"Could not enable save-selection body previews: {ex}", LogLevel.Error);
+        }
 
         helper.Events.GameLoop.GameLaunched    += OnGameLaunched;
         helper.Events.Input.ButtonPressed      += OnButtonPressed;
@@ -369,6 +378,9 @@ internal sealed class ModEntry : Mod
     private void OnSaved(object? sender, SavedEventArgs e)
     {
         _immediateOutfits.OnSaved();
+        _saveSelectionAppearance?.CaptureSavedAppearance(_sleeveManager.IsAvailable ? "Heart.SweetFarmer"
+            : _peachBody.IsAvailable ? "GH.Pitch.female"
+            : _elegantBody.IsAvailable ? "Kyuya.FarmerBody" : null);
     }
 
     private void OnDayStarted(object? sender, DayStartedEventArgs e)

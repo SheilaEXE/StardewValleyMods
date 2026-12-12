@@ -82,12 +82,12 @@ internal sealed class ScheduleBackupManager
         List<ScheduleBackup> result = new();
         foreach (string id in index.SaveIds.Distinct(StringComparer.Ordinal))
         {
-            // A manual export replaces the previous one for this save. The automatic
-            // snapshot stays separate for crash recovery, but should not appear as
-            // another export of the same save in the import picker.
-            ScheduleBackup? backup = Read(id, "manual") ?? Read(id, "automatic");
-            if (backup is not null)
-                result.Add(backup);
+            foreach (string slot in new[] { "manual", "automatic" })
+            {
+                ScheduleBackup? backup = Read(id, slot);
+                if (backup is not null)
+                    result.Add(backup);
+            }
         }
         return result.OrderByDescending(backup => backup.UpdatedUtc).ToList();
     }
