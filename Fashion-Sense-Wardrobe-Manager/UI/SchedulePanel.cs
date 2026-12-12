@@ -202,8 +202,9 @@ internal sealed class SchedulePanel
         IClickableMenu.drawTextureBox(b, Game1.mouseCursors, new Rectangle(432, 439, 9, 9),
             _backupTab.X, _backupTab.Y, _backupTab.Width, _backupTab.Height,
             _backupOpen ? Color.SandyBrown : backupHovered ? Color.Wheat : Color.White, 4f, drawShadow: true);
-        Utility.drawTextWithShadow(b, "B", Game1.smallFont,
-            new Vector2(_backupTab.X + 16, _backupTab.Y + 10), Game1.textColor);
+        var qiGem = ItemRegistry.GetDataOrErrorItem("(O)858");
+        Rectangle qiGemDestination = new(_backupTab.Center.X - 16, _backupTab.Center.Y - 16, 32, 32);
+        b.Draw(qiGem.GetTexture(), qiGemDestination, qiGem.GetSourceRect(), Color.White);
         if (backupHovered)
             IClickableMenu.drawHoverText(b, I18n.ScheduleBackupTooltip, Game1.smallFont);
     }
@@ -557,6 +558,7 @@ internal sealed class SchedulePanel
         DrawLabel(b, I18n.ScheduleChooseBackup, _contentArea.X + 30, _contentArea.Y + 20);
         if (_availableBackups.Count == 0)
             DrawLabel(b, I18n.ScheduleNoBackups, _contentArea.X + 30, _contentArea.Y + 85);
+        string? backupTooltip = null;
         for (int offset = 0; offset < BackupVisibleCount; offset++)
         {
             int index = _backupScroll + offset;
@@ -568,10 +570,11 @@ internal sealed class SchedulePanel
             _backupRows[index] = row;
             DrawBackupRow(b, row, backup);
             if (row.Contains(Game1.getMouseX(), Game1.getMouseY()))
-                IClickableMenu.drawHoverText(b,
-                    $"{backup.SaveName} · {(backup.Slot == "manual" ? I18n.ScheduleManual : I18n.ScheduleAutomatic)} · {I18n.ScheduleBackupRuleCount(backup.Rules.Count)} · {backup.UpdatedUtc.ToLocalTime():g}",
-                    Game1.smallFont);
+                backupTooltip = $"{backup.SaveName}\n{(backup.Slot == "manual" ? I18n.ScheduleManual : I18n.ScheduleAutomatic)} · {I18n.ScheduleBackupRuleCount(backup.Rules.Count)}\n{backup.UpdatedUtc.ToLocalTime():dd/MM/yyyy HH:mm}";
         }
+        // Draw after every row so later buttons cannot cover the tooltip.
+        if (backupTooltip is not null)
+            IClickableMenu.drawHoverText(b, backupTooltip, Game1.smallFont);
     }
 
     private static void DrawBackupRow(SpriteBatch b, Rectangle row, ScheduleBackup backup)
@@ -588,7 +591,7 @@ internal sealed class SchedulePanel
             && saveName[(underscore + 1)..close].All(char.IsDigit))
             saveName = saveName[..underscore] + saveName[close..];
 
-        string detail = $"{(backup.Slot == "manual" ? I18n.ScheduleManual : I18n.ScheduleAutomatic)} · {I18n.ScheduleBackupRuleCount(backup.Rules.Count)}";
+        string detail = $"{(backup.Slot == "manual" ? I18n.ScheduleManual : I18n.ScheduleAutomatic)} · {I18n.ScheduleBackupRuleCount(backup.Rules.Count)} · {backup.UpdatedUtc.ToLocalTime():dd/MM/yyyy HH:mm}";
         DrawBackupText(b, saveName, new Vector2(row.X + 18, row.Y + 3), row.Width - 36, 0.76f);
         DrawBackupText(b, detail, new Vector2(row.X + 18, row.Y + 32), row.Width - 36, 0.62f);
     }
@@ -603,8 +606,6 @@ internal sealed class SchedulePanel
             value += ellipsis;
         }
 
-        b.DrawString(Game1.smallFont, value, position + new Vector2(2, 2), Color.SaddleBrown * 0.55f,
-            0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         b.DrawString(Game1.smallFont, value, position, Game1.textColor,
             0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
     }
