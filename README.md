@@ -8,7 +8,7 @@ The current versions of my original code and content in each folder are licensed
 | --- | --- |
 | [All Recipes for Sale!](All-Recipes-for-Sale/) — v1.1.2 | — |
 | [Cooking Anywhere](Cooking-Anywhere/) — v1.0.0 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/52298) |
-| [Fashion Sense Wardrobe Manager](Fashion-Sense-Wardrobe-Manager/) — v1.1.3 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/45911) |
+| [Fashion Sense Wardrobe Manager](Fashion-Sense-Wardrobe-Manager/) — v1.1.4 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/45911) |
 | [Home Dialogues](Home%20Dialogues/) — v1.0.0 | — |
 | [JSON Reload](JSON-Reload/) — v1.0.1 | [Nexus Mods](https://www.nexusmods.com/stardewvalley/mods/52159) |
 | [Looking At Sebastian](Looking-At-Sebastian/) — v1.0.0 | — |

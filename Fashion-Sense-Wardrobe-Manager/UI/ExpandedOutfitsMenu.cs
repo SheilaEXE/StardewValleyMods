@@ -2775,7 +2775,7 @@ internal sealed class ExpandedOutfitsMenu : IClickableMenu
         else if (IsElegantMode && _sleeveButton.Contains(Game1.getMouseX(), Game1.getMouseY()))
             drawHoverText(b, I18n.ElegantFarmerTooltip, Game1.smallFont);
         else if (_saveFootwearButton.Contains(Game1.getMouseX(), Game1.getMouseY()))
-            drawHoverText(b, I18n.SaveFootwearTooltip, Game1.smallFont);
+            drawHoverText(b, I18n.SaveFootwearTooltip(ActiveBodyName), Game1.smallFont);
     }
 
     private void DrawSpriteExportModal(SpriteBatch b)
@@ -3257,6 +3257,8 @@ internal sealed class ExpandedOutfitsMenu : IClickableMenu
     }
 
     private bool IsPeachMode => _peachBody.IsAvailable && !_sleeveManager.IsAvailable;
+    private string? ActiveBodyName => _sleeveManager.IsAvailable ? I18n.SweetFarmerTitle
+        : IsPeachMode ? "Peach Body" : IsElegantMode ? I18n.ElegantFarmerTitle : null;
     private bool IsElegantMode => _elegantBody.IsAvailable && !_sleeveManager.IsAvailable && !_peachBody.IsAvailable;
     private IOutfitBodyLayerManager? ActiveBodyManager => IsPeachMode ? _peachBody : IsElegantMode ? _elegantBody : null;
 
@@ -3509,7 +3511,7 @@ internal sealed class ExpandedOutfitsMenu : IClickableMenu
         Utility.drawTextWithShadow(b, outfitLabel, Game1.smallFont,
             new Vector2(modal.Center.X - outfitSize.X / 2f, modal.Y + 110), Game1.textColor);
 
-        DrawMenuButton(b, _saveShoesOnlyButton, I18n.SaveShoesOnly, Color.PaleGreen);
+        DrawMenuButton(b, _saveShoesOnlyButton, I18n.SaveShoesOnly(ActiveBodyName), Color.PaleGreen, fitText: true);
         DrawMenuButton(b, _overwriteAppearanceButton, I18n.SaveOverwriteAppearance, Color.Wheat);
         DrawMenuButton(b, _cancelSaveAppearanceButton, I18n.ButtonCancel, Color.Salmon);
     }
@@ -3894,7 +3896,7 @@ internal sealed class ExpandedOutfitsMenu : IClickableMenu
         }
     }
 
-    private void DrawMenuButton(SpriteBatch b, Rectangle bounds, string text, Color? hoverColor = null)
+    private void DrawMenuButton(SpriteBatch b, Rectangle bounds, string text, Color? hoverColor = null, bool fitText = false)
     {
         bool hovered = bounds.Contains(Game1.getMouseX(), Game1.getMouseY());
         Color tint   = hovered ? (hoverColor ?? Color.Wheat) : Color.White;
@@ -3905,6 +3907,13 @@ internal sealed class ExpandedOutfitsMenu : IClickableMenu
             tint, 4f, drawShadow: false);
 
         Vector2 sz = Game1.smallFont.MeasureString(text);
+        if (fitText && sz.X > bounds.Width - 24)
+        {
+            float scale = (bounds.Width - 24) / sz.X;
+            b.DrawString(Game1.smallFont, text, new Vector2(bounds.Center.X - sz.X * scale / 2f,
+                bounds.Center.Y - sz.Y * scale / 2f), Game1.textColor, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
+            return;
+        }
         Utility.drawTextWithShadow(b, text, Game1.smallFont,
             new Vector2(bounds.Center.X - sz.X / 2f, bounds.Center.Y - sz.Y / 2f),
             Game1.textColor);

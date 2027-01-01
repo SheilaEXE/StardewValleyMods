@@ -90,9 +90,9 @@ internal static class I18n
     public static string ErrorSaveFootwearFailed => Get("ui.error.save_footwear_failed");
     public static string ErrorImmediateSaveFailed => Get("ui.error.immediate_save_failed");
     public static string MessageFootwearSaved => Get("ui.message.footwear_saved");
-    public static string SaveFootwearTooltip => Get("ui.tooltip.save_footwear");
+    public static string SaveFootwearTooltip(string? body) => body is null ? Get("ui.tooltip.save_footwear_no_body") : Get("ui.tooltip.save_footwear", new { body });
     public static string SaveAppearanceTitle => Get("ui.save_appearance.title");
-    public static string SaveShoesOnly => Get("ui.save_appearance.shoes_only");
+    public static string SaveShoesOnly(string? body) => body is null ? Get("ui.save_appearance.shoes_only_no_body") : Get("ui.save_appearance.shoes_only", new { body });
     public static string SaveOverwriteAppearance => Get("ui.save_appearance.overwrite");
     public static string MessageAppearanceOverwritten => Get("ui.message.appearance_overwritten");
     public static string CpShoesTooltip => Get("ui.tooltip.cp_shoes");

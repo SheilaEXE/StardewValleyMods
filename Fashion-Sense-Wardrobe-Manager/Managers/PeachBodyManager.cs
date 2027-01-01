@@ -35,6 +35,7 @@ internal sealed class PeachBodyManager : IOutfitBodyLayerManager
     private string? _activeSleeve;
     private string? _activeShoes;
     private bool _previewActive;
+    private bool _layersInitialized;
     private string? _lastWarning;
 
     public PeachBodyManager(IModHelper helper, IMonitor monitor)
@@ -94,6 +95,7 @@ internal sealed class PeachBodyManager : IOutfitBodyLayerManager
 
     public void Reset()
     {
+        _layersInitialized = false;
         _previewActive = false;
         _activeOutfit = null;
         _activeSleeve = null;
@@ -113,6 +115,7 @@ internal sealed class PeachBodyManager : IOutfitBodyLayerManager
         if (!_previewActive)
             return;
         _previewActive = false;
+        _layersInitialized = false;
         _activeOutfit = null;
         _activeSleeve = null;
         _activeShoes = null;
@@ -130,10 +133,11 @@ internal sealed class PeachBodyManager : IOutfitBodyLayerManager
 
     private void SetActive(string? outfitName, string? sleeve, string? shoes)
     {
-        bool layersChanged = _activeSleeve != sleeve || _activeShoes != shoes;
+        bool layersChanged = !_layersInitialized || _activeSleeve != sleeve || _activeShoes != shoes;
         _activeOutfit = outfitName;
         if (!layersChanged)
             return;
+        _layersInitialized = true;
         _activeSleeve = sleeve;
         _activeShoes = shoes;
         foreach (string asset in FarmerAssets)
@@ -144,8 +148,7 @@ internal sealed class PeachBodyManager : IOutfitBodyLayerManager
     private void OnAssetRequested(object? sender, AssetRequestedEventArgs e)
     {
         if (!IsAvailable || !Context.IsWorldReady || Game1.player.IsMale
-            || !FarmerAssets.Any(asset => e.NameWithoutLocale.IsEquivalentTo(asset))
-            || (_activeSleeve is null && _activeShoes is null))
+            || !FarmerAssets.Any(asset => e.NameWithoutLocale.IsEquivalentTo(asset)))
             return;
 
         bool sleevesNeutral, shoesNeutral;
@@ -162,12 +165,15 @@ internal sealed class PeachBodyManager : IOutfitBodyLayerManager
         }
 
         string? sleevePath = null, shoesPath = null;
-        if (_activeSleeve is not null)
+        if (sleevesNeutral)
         {
-            if (sleevesNeutral)
-                sleevePath = Path.Combine(_packDirectory!, "assets", "Sleeve", _activeSleeve + ".png");
-            else
-                WarnOnce("Set Peach Body Sleeve and Seasonal Sleeves to false for per-outfit sleeves.");
+            // Peach Body's unpatched arms use a different palette. Use its
+            // own sleeveless layer when the global sleeve options are off.
+            sleevePath = Path.Combine(_packDirectory!, "assets", "Sleeve", (_activeSleeve ?? "S") + ".png");
+        }
+        else if (_activeSleeve is not null)
+        {
+            WarnOnce("Set Peach Body Sleeve and Seasonal Sleeves to false for per-outfit sleeves.");
         }
         if (_activeShoes is not null)
         {

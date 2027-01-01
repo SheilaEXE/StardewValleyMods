@@ -5,7 +5,7 @@
 Preview, organize, filter, and automatically schedule your saved Fashion Sense outfits entirely in-game.
 
 [![Nexus Mods](https://img.shields.io/badge/Nexus%20Mods-Wardrobe%20Manager-orange)](https://www.nexusmods.com/stardewvalley/mods/45911)
-[![Version](https://img.shields.io/badge/version-1.1.3-blue)](manifest.json)
+[![Version](https://img.shields.io/badge/version-1.1.4-blue)](manifest.json)
 
 ## About
 
