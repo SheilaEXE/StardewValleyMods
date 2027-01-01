@@ -40,6 +40,14 @@ namespace OutfitReactions.Ai
             builder.AppendLine(RecentOpeningBlockEnd);
         }
 
+        private bool IsRepeatedGenericPraise(string dialogue)
+        {
+            if (!DialogueValidator.IsGenericPraiseFormula(dialogue))
+                return false;
+            lock (recentOpeningLock)
+                return recentDialogueOpenings.Any(DialogueValidator.IsGenericPraiseFormula);
+        }
+
         private void RememberDialogueOpening(string dialogue)
         {
             string opening = ExtractDialogueOpening(dialogue);

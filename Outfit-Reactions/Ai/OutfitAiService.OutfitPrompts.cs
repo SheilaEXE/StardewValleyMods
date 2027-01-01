@@ -226,6 +226,7 @@ namespace OutfitReactions.Ai
         private void AppendCompactReactionGuidance(StringBuilder builder, OutfitAiContext context)
         {
             builder.AppendLine("HOW TO REACT (filtered through the personality above)");
+            builder.AppendLine("Notice prominent, clearly visible accessories when they meaningfully change the look or create an obvious contrast; a large dark wing silhouette against an otherwise delicate look can matter, but never invent an accessory or force a comparison. The NPC may focus on another more relevant feature.");
             CharacterPromptBuilder.AppendPromptBlock(builder, PromptStyle?.ThemeRecognitionRule ?? PromptStyleService.FallbackThemeRecognitionRule, context);
 
             if (context.IsAccessoryChange || context.IsOutfitChange)
@@ -590,33 +591,8 @@ namespace OutfitReactions.Ai
 
         private static bool RequiresSemanticThemeAnchor(OutfitAiContext context)
         {
-            if (context == null
-                || !string.IsNullOrWhiteSpace(context.PlayerReply)
-                || string.IsNullOrWhiteSpace(GetReadableSavedOutfitThemeClue(context)))
-                return false;
-
-            if (context.IsOutfitChange && context.SavedOutfitIncludesMeaningfulAccessory)
-                return true;
-
-            if (!context.IsAccessoryChange)
-                return false;
-
-            string accessoryClues = string.Join(" ", new[]
-            {
-                context.SafeNoticedChangeHint,
-                context.NoticedChangeName,
-                context.SavedOutfitAccessoryHint
-            }).ToLowerInvariant();
-
-            string[] largeAccessoryTerms =
-            {
-                "wing", "wings", "asa", "asas", "angel", "anjo", "fairy", "fada",
-                "cape", "capa", "backpack", "mochila", "umbrella", "guarda-chuva",
-                "tail", "cauda", "horn", "horns", "chifre", "chifres", "halo",
-                "shield", "escudo", "weapon", "sword", "espada", "claw", "claws",
-                "garra", "garras", "spike", "spikes", "espinho", "espinhos"
-            };
-            return largeAccessoryTerms.Any(term => accessoryClues.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
+            // Theme and accessory relevance are subjective. Do not require a literal anchor in dialogue.
+            return false;
         }
 
         private static void AppendSemanticThemeAnchorOutputRule(StringBuilder builder, OutfitAiContext context)
@@ -788,7 +764,7 @@ namespace OutfitReactions.Ai
             return "";
         }
 
-        private static string BuildFinalSituationalOverride(OutfitAiContext context)
+        private string BuildFinalSituationalOverride(OutfitAiContext context)
         {
             if (context == null)
                 return "";
@@ -825,15 +801,15 @@ namespace OutfitReactions.Ai
             return "Context guidance: " + outfitWord + " is not an ordinary everyday outfit in this place. React naturally to the situation — surprise, comedy, concern, bluntness, teasing, or warmth according to the NPC and relationship level. Do not treat it like a normal fashion review.";
         }
 
-        private static string BuildRomanticHomeRevealingReactionRule(OutfitAiContext context, bool isFollowUp)
+        private string BuildRomanticHomeRevealingReactionRule(OutfitAiContext context, bool isFollowUp)
         {
-            if (context == null || context.SpecialItemOnlyMode || (!context.IsFarmHouse && !context.IsFarm) || !IsRomanticPartnerContext(context))
+            if (!(getConfig?.Invoke() ?? new ModConfig()).EnableRomanticFarmRevealGuidance || context == null || context.SpecialItemOnlyMode || context.IsMayorShortsSpecialItem || context.IsBeachOrIsland || (!context.IsFarmHouse && !context.IsFarm) || !IsRomanticPartnerContext(context))
                 return "";
 
             string allClues = BuildSituationalOutfitClues(context);
             bool swimOrBeach = LooksLikeSwimwearOrBeachwear(allClues);
             bool sleepOrIntimate = LooksLikeSleepwearOrIntimate(allClues);
-            if (!swimOrBeach && !sleepOrIntimate)
+            if (!swimOrBeach)
                 return "";
 
             string outfitKind = swimOrBeach ? "swimwear/revealing clothing" : "intimate/revealing clothing";
@@ -843,8 +819,8 @@ namespace OutfitReactions.Ai
             bool adverseOutdoorWeather = context.IsFarm && (weather.Contains("rain") || weather.Contains("storm") || weather.Contains("snow") || weather.Contains("blizzard") || weather.Contains("sleet") || weather.Contains("hail"));
             bool coldConcernFits = season == "fall" || season == "winter" || adverseOutdoorWeather;
             string rule = coldConcernFits
-                ? "ROMANTIC FARM REVEAL: the farmer is wearing " + outfitKind + " " + place + " with a romantic partner. Show clear in-character attraction or fluster; fall/winter chill or current adverse-weather concern may accompany it, but must not replace the attraction. Swimwear is not automatically a summer theme."
-                : "ROMANTIC FARM REVEAL: the farmer is wearing " + outfitKind + " " + place + " with a romantic partner. Show clear in-character attraction or fluster, not indifference or a practical-only response. Swimwear is not automatically a summer theme; do not call it out of season, mention cold, or offer a coat.";
+                ? "ROMANTIC FARM REVEAL: the farmer is wearing " + outfitKind + " " + place + " with a romantic partner. Encourage attraction or fluster when consistent with this NPC; practical concern, humor or indifference are also valid. Swimwear is not automatically a summer theme."
+                : "ROMANTIC FARM REVEAL: the farmer is wearing " + outfitKind + " " + place + " with a romantic partner. Encourage in-character attraction or fluster when appropriate, without requiring it. Swimwear is not automatically a summer theme.";
 
             if (isFollowUp)
                 rule += " If the farmer asks whether the partner likes the look on them, answer that directly.";
@@ -1057,7 +1033,7 @@ namespace OutfitReactions.Ai
             CharacterPromptBuilder.AppendPromptBlock(builder, promptStyle?.VanillaHatMemoryRule ?? PromptStyleService.FallbackVanillaHatMemoryRule, context, tokens);
         }
 
-        private static string BuildNaturalContextHint(OutfitAiContext context)
+        private string BuildNaturalContextHint(OutfitAiContext context)
         {
             if (context == null)
                 return "";

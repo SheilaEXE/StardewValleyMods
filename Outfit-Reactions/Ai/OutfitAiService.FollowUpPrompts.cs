@@ -54,8 +54,8 @@ namespace OutfitReactions.Ai
                 builder.AppendLine("Original NPC compliment/reaction: " + CollapseForPrompt(DialogueValidator.StripDialogueMarkup(npcCompliment), 350));
                 builder.AppendLine("Farmer's reply: " + CollapseForPrompt(DialogueValidator.StripDialogueMarkup(playerReply), 350));
             }
-            builder.AppendLine("Named-NPC-in-reply rule: if the farmer's reply names or clearly refers to another NPC, check the profile's personality/relationship rules for how this NPC reacts to that — including any jealousy, possessiveness, rivalry, disapproval, or protective rules — and apply them now if the situation fits. Do not default to a neutral, approving, or purely informative reaction about the other NPC when the profile defines a stronger, more specific behavior for this kind of moment.");
-            builder.AppendLine("Permission-trap rule: if the farmer's reply is asking permission, announcing they are leaving to be with another romanceable NPC, or seeking approval (e.g. 'is that okay?', 'so I'll go see him/her', 'you don't mind?'), and the profile defines a jealousy/possessiveness/keep-them rule, the NPC must NOT grant permission, give a blessing, wish them fun, or say a calm version of 'sure, go ahead / do what you want / I won't stop you'. That polite, accepting, mature send-off is exactly the wrong answer here. Follow the profile's jealousy rule instead: stay reluctant, bothered, or vulnerable, and actively try to keep the farmer's attention or gently push back, in character. A casual or permission-seeking tone from the farmer does NOT release the NPC from this — do not treat 'is that okay?' as something to approve.");
+            if ((getConfig?.Invoke() ?? new ModConfig()).EnableJealousyGuidance && !context.IsMayorShortsSpecialItem)
+                builder.AppendLine("When another potential romantic interest is mentioned in a genuinely personal or flirtatious situation, consider any jealousy or rivalry established by this NPC's profile and actual relationship. They may push back, tease, or express vulnerability in their own voice; do not invent jealousy for ordinary interactions.");
             builder.AppendLine("Bad previous answer, do not copy it:");
             builder.AppendLine(CollapseForPrompt(badResponse, 400));
             builder.AppendLine("Now output only valid JSON:");
@@ -130,8 +130,8 @@ namespace OutfitReactions.Ai
                 builder.AppendLine("Original NPC compliment/reaction: " + CollapseForPrompt(DialogueValidator.StripDialogueMarkup(npcCompliment), 500));
                 builder.AppendLine("Farmer's reply: " + CollapseForPrompt(DialogueValidator.StripDialogueMarkup(playerReply), 500));
             }
-            builder.AppendLine("Named-NPC-in-reply rule: if the farmer's reply names or clearly refers to another NPC, check the profile's personality/relationship rules for how this NPC reacts to that — including any jealousy, possessiveness, rivalry, disapproval, or protective rules — and apply them now if the situation fits. Do not default to a neutral, approving, or purely informative reaction about the other NPC when the profile defines a stronger, more specific behavior for this kind of moment.");
-            builder.AppendLine("Permission-trap rule: if the farmer's reply is asking permission, announcing they are leaving to be with another romanceable NPC, or seeking approval (e.g. 'is that okay?', 'so I'll go see him/her', 'you don't mind?'), and the profile defines a jealousy/possessiveness/keep-them rule, the NPC must NOT grant permission, give a blessing, wish them fun, or say a calm version of 'sure, go ahead / do what you want / I won't stop you'. That polite, accepting, mature send-off is exactly the wrong answer here. Follow the profile's jealousy rule instead: stay reluctant, bothered, or vulnerable, and actively try to keep the farmer's attention or gently push back, in character. A casual or permission-seeking tone from the farmer does NOT release the NPC from this — do not treat 'is that okay?' as something to approve.");
+            if ((getConfig?.Invoke() ?? new ModConfig()).EnableJealousyGuidance && !context.IsMayorShortsSpecialItem)
+                builder.AppendLine("When another potential romantic interest is mentioned in a genuinely personal or flirtatious situation, consider any jealousy or rivalry established by this NPC's profile and actual relationship. They may push back, tease, or express vulnerability in their own voice; do not invent jealousy for ordinary interactions.");
             builder.AppendLine("If the farmer asks what color(s) the outfit/look has, answer from the current attached farmer image and/or confirmed visual support data. Name only broad colors that are clearly on the CLOTHING/OUTFIT itself. Do not use hair color, head-slot/generic hat color, portrait/background/UI colors, floor, walls, furniture, or scenery. If unsure, say it looks unclear rather than inventing a color. For the current pink-and-white/pastel outfit type, do not call it blue unless blue is clearly on the clothing.");
             // PORTRAIT_SCORE_SYSTEM removed: no mandatory portrait matching instructions.
             // The AI reads the NPC portrait descriptions and decides the best portrait for this reaction.
@@ -164,7 +164,7 @@ namespace OutfitReactions.Ai
             return builder.ToString();
         }
 
-        private static void AppendFollowUpSituationalContext(StringBuilder builder, OutfitAiContext context)
+        private void AppendFollowUpSituationalContext(StringBuilder builder, OutfitAiContext context)
         {
             if (builder == null || context == null)
                 return;

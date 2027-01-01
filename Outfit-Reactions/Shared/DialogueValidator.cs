@@ -153,87 +153,25 @@ namespace OutfitReactions.Ai
 
         public static string ValidateRecognizableThemeSpecificity(string text, OutfitAiContext context)
         {
-            if (string.IsNullOrWhiteSpace(text) || !HasRecognizableThemeClue(context))
+            if (string.IsNullOrWhiteSpace(text) || context == null || !string.IsNullOrWhiteSpace(context.PlayerReply)
+                || context.IsMayorShortsSpecialItem || !HasRecognizableThemeClue(context))
                 return null;
+            return IsGenericPraiseFormula(text)
+                ? "generic outfit praise; prefer a specific observation or a different natural reaction in the NPC's own voice"
+                : null;
+        }
 
-            string stripped = StripDialogueMarkup(text);
-            string lower = " " + stripped.ToLowerInvariant() + " ";
-
-            bool blandSuitPhrase = ContainsAny(lower,
-                "combina com você", "combina com voce", "combina contigo",
-                "fica bem em você", "fica bem em voce", "ficou bem em você", "ficou bem em voce",
-                "ficou legal em você", "ficou legal em voce", "fica legal em você", "fica legal em voce",
-                "combina demais com você", "combina demais com voce",
-                "estranhamente legal", "curiosamente legal");
-
-            if (!blandSuitPhrase)
-                return null;
-
-            bool hasCreativeAngle = stripped.Contains("?") || ContainsAny(lower,
-                "por que", "pra quê", "pra que", "fantasia", "evento", "festival", "aposta",
-                "mascote", "cosplay", "saloon", "mina", "caverna", "slime", "monstro",
-                "fazenda", "galinha", "vaca", "cabra", "porco", "plantação", "plantacao", "colheita",
-                "se você", "se voce", "imagino", "imaginar", "dá pra imaginar", "da pra imaginar",
-                "parece que", "parece roupa", "assustar", "fugiu", "missão", "missao",
-                "horrorosa", "horrível", "horrivel", "feia", "ridícula", "ridicula",
-                "engraçada", "engracada", "absurda", "bizarra", "suspeita");
-
-            if (hasCreativeAngle)
-                return null;
-
-            return "recognizable theme reaction was too generic; add a joke, question, imagined scenario, or stronger in-character reaction drawn from this NPC's own personality instead of just saying it suits the farmer";
+        public static bool IsGenericPraiseFormula(string text)
+        {
+            string plain = StripDialogueMarkup(text ?? "").ToLowerInvariant();
+            // Match only short, formulaic praise, not a substantive reaction containing those words.
+            return Regex.IsMatch(plain.Trim(), @"^(?:(?:ah|hm|hmm|nossa|uau|olha|até que|ate que|bem|é|eh|wow|well|hey)[\s,.!…]+)*(?:(?:essa roupa|esse visual|o visual|a roupa|isso|it|that|this outfit)\s+)?(?:(?:até que|ate que|realmente|estranhamente|curiosamente|actually|really)\s+)?(?:combina(?: demais| muito| bem)? com (?:você|voce|contigo)|fic(?:a|ou) (?:muito |bem )?(?:bem|legal|bonit[oa]) em (?:você|voce)|(?:it |that )?suits you|(?:you |it )?looks? good(?: on you)?)[.!?…\s]*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
         }
 
         public static string ValidateAccessoryOutfitCombinationSpecificity(string text, OutfitAiContext context)
         {
-            bool accessoryChangeWithOutfit = context?.IsAccessoryChange == true;
-            bool savedOutfitWithAccessory = context?.IsOutfitChange == true && context.SavedOutfitIncludesMeaningfulAccessory;
-            if (string.IsNullOrWhiteSpace(text) || (!accessoryChangeWithOutfit && !savedOutfitWithAccessory))
-                return null;
-
-            if (!HasRecognizableThemeClue(context) || !HasRecognizableOutfitThemeClue(context))
-                return null;
-
-            string accessoryClue = string.Join(" ", new[]
-            {
-                context.SafeNoticedChangeHint,
-                context.NoticedChangeName,
-                context.NoticedChangeType,
-                context.SavedOutfitAccessoryHint
-            }).ToLowerInvariant();
-
-            // Only enforce this for clear, visible accessory concepts. Tiny makeup/earrings can
-            // be commented on alone without sounding wrong. Large accessories should be compared
-            // to the existing saved outfit/theme when that context is available.
-            bool clearLargeAccessory = ContainsAny(accessoryClue,
-                "wing", "wings", "asa", "asas", "angel", "anjo", "fairy", "fada",
-                "cape", "capa", "backpack", "mochila", "umbrella", "guarda-chuva",
-                "tail", "cauda", "horn", "horns", "chifre", "chifres", "halo",
-                "bag", "bolsa", "shield", "escudo", "weapon", "sword", "espada",
-                "claw", "claws", "garra", "garras", "spike", "spikes", "espinho", "espinhos");
-
-            if (!clearLargeAccessory)
-                return null;
-
-            string stripped = StripDialogueMarkup(text);
-            string lower = " " + stripped.ToLowerInvariant() + " ";
-
-            bool combinedAngle = ContainsAny(lower,
-                "pikachu", "pokemon", "pokémon", "sanrio", "my melody", "mymelody",
-                "fantasia", "mascote", "cosplay", "personagem", "bicho", "animal",
-                "lagarto", "lizard", "dinossauro", "dinosaur", "sapo", "frog",
-                "gato", "cat", "coelho", "rabbit", "roupa", "visual", "look",
-                "junto", "junto com", "por cima", "em cima", "com essa", "com esse",
-                "mistura", "misturou", "combinação", "combinacao", "híbrido", "hibrido",
-                "combina", "combinou", "reforça", "reforca", "contrasta", "contraste", "transforma",
-                "não existe", "nao existe", "agora tem", "ganhou asa", "ganhou asas",
-                "asas em", "asa em", "com asas", "com asa", "sem asas", "voar",
-                "fazenda", "galinha", "vaca", "slime", "mina", "saloon", "festival");
-
-            if (combinedAngle)
-                return null;
-
-            return "reaction ignored a clearly named large accessory or the existing themed outfit; relate both parts or react to the combined look instead of describing only one of them";
+            // Visual salience and relevance are determined by the NPC, not keyword lists.
+            return null;
         }
 
         public static string ValidateSemanticThemeAnchor(string dialogueText, string themeAnchor, bool required)

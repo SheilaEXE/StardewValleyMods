@@ -251,6 +251,26 @@ namespace OutfitReactions.Ai
                     }
                 }
 
+                // One optional variety retry only for a genuinely recurring generic formula.
+                // A usable original is retained if the retry fails or is equally repetitive.
+                if (!context.IsMayorShortsSpecialItem && IsRepeatedGenericPraise(dialogue))
+                {
+                    string originalDialogue = dialogue;
+                    string variedPrompt = prompt + "\nAvoid repeating the recent generic praise formula. Give a different, natural in-character observation, or a brief authentic response without forced praise or criticism.";
+                    try
+                    {
+                        string variedRaw = aiClient.GenerateRawAsync(ai, variedPrompt, context.VisionImage, cancellationToken).GetAwaiter().GetResult();
+                        if (TryBuildValidatedDialogue(profile, context, ai, variedRaw, out string variedDialogue, out _)
+                            && !IsRepeatedGenericPraise(variedDialogue))
+                            dialogue = variedDialogue;
+                    }
+                    catch (Exception ex)
+                    {
+                        monitor.Log("Variety retry failed; keeping the original reaction: " + ex.Message, LogLevel.Trace);
+                        dialogue = originalDialogue;
+                    }
+                }
+
                 if (config.UseAiCache)
                     memoryCache[cacheKey] = dialogue;
 

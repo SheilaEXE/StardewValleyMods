@@ -216,6 +216,8 @@ namespace OutfitReactions
         public int NpcRepeatedVisualNoticeChance { get; set; } = 15;
         public int FestivalNpcOutfitReactionChance { get; set; } = 30;
         public bool RomanticPartnersAlwaysNoticeOutfitChanges { get; set; } = true;
+        public bool EnableJealousyGuidance { get; set; } = true;
+        public bool EnableRomanticFarmRevealGuidance { get; set; } = true;
         public bool EnableLewisShortsChase { get; set; } = true;
         public bool EnableDebugLogging { get; set; } = false;
 

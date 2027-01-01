@@ -654,6 +654,21 @@ namespace OutfitReactions
 
             configMenu.AddBoolOption(
                 mod: mod.ModManifest,
+                name: () => T("gmcm.option.jealousy-guidance.name"),
+                tooltip: () => T("gmcm.option.jealousy-guidance.tooltip"),
+                getValue: () => mod.Config.EnableJealousyGuidance,
+                setValue: value => mod.Config.EnableJealousyGuidance = value
+            );
+            configMenu.AddBoolOption(
+                mod: mod.ModManifest,
+                name: () => T("gmcm.option.romantic-farm-reveal.name"),
+                tooltip: () => T("gmcm.option.romantic-farm-reveal.tooltip"),
+                getValue: () => mod.Config.EnableRomanticFarmRevealGuidance,
+                setValue: value => mod.Config.EnableRomanticFarmRevealGuidance = value
+            );
+
+            configMenu.AddBoolOption(
+                mod: mod.ModManifest,
                 name: () => T("gmcm.option.debug-logging.name"),
                 tooltip: () => T("gmcm.option.debug-logging.tooltip"),
                 getValue: () => mod.Config.EnableDebugLogging,
