@@ -23,6 +23,7 @@ namespace OutfitReactions.Ai
         // only show from behind (wings, capes, backpacks, back of the hair). The front image
         // above stays the primary one used for pixel color reading; this one is shape-only.
         public string Base64DataBack { get; set; } = "";
+        public string Base64DataSide { get; set; } = "";
 
         // Dominant hair color read directly from the rendered sprite pixels (works for
         // texture-painted hair where Fashion Sense reports no tint). Empty when unavailable.
@@ -40,10 +41,16 @@ namespace OutfitReactions.Ai
         public bool IsUsable => !string.IsNullOrWhiteSpace(Base64Data) && !string.IsNullOrWhiteSpace(MimeType);
 
         public bool HasBackImage => !string.IsNullOrWhiteSpace(Base64DataBack);
+        public bool HasSideImage => !string.IsNullOrWhiteSpace(Base64DataSide);
 
         public string ToDataUri()
         {
             return "data:" + (string.IsNullOrWhiteSpace(MimeType) ? "image/png" : MimeType) + ";base64," + (Base64Data ?? "");
+        }
+
+        public string ToSideDataUri()
+        {
+            return "data:" + (string.IsNullOrWhiteSpace(MimeType) ? "image/png" : MimeType) + ";base64," + (Base64DataSide ?? "");
         }
 
         public string ToBackDataUri()
@@ -187,63 +194,51 @@ namespace OutfitReactions.Ai
                     monitor?.Log("Hair/hat color pixel read failed: " + ex.Message, LogLevel.Trace);
                 }
 
-                // SECOND render: BACK view (facing up = 0), so the AI can also see items that only
-                // show from behind (wings, capes, backpacks, back of hair). This image is used for
-                // shape only; color always comes from the front image + text data.
-                try
+                // Additional views preserve the same front-facing color evidence.
+                byte[] CaptureView(int facingDirection, string view)
                 {
-                    RenderTarget2D backTarget = new(device, ImageWidth, ImageHeight, false, SurfaceFormat.Color, DepthFormat.None);
-                    SpriteBatch backBatch = new(device);
                     try
                     {
-                        device.SetRenderTarget(backTarget);
-                        device.Clear(Color.Transparent);
-
-                        FarmerRenderer.isDrawingForUI = true;
-                        backBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
-                        captureState.PrepareFrame(0);
-                        farmer.FarmerRenderer.draw(
-                            backBatch,
-                            farmer.FarmerSprite.CurrentAnimationFrame,
-                            farmer.FarmerSprite.CurrentFrame,
-                            farmer.FarmerSprite.SourceRect,
-                            new Vector2(96f, 56f),
-                            Vector2.Zero,
-                            0.8f,
-                            Color.White,
-                            0f,
-                            FarmerRenderScale,
-                            farmer
-                        );
-                        backBatch.End();
-
-                        if (previousTargets != null && previousTargets.Length > 0)
-                            device.SetRenderTargets(previousTargets);
-                        else
-                            device.SetRenderTarget(null);
-
-                        using MemoryStream backStream = new();
-                        backTarget.SaveAsPng(backStream, ImageWidth, ImageHeight);
-                        byte[] backBytes = backStream.ToArray();
-                        if (backBytes.Length > 0)
+                        using RenderTarget2D viewTarget = new(device, ImageWidth, ImageHeight, false, SurfaceFormat.Color, DepthFormat.None);
+                        using SpriteBatch viewBatch = new(device);
+                        try
                         {
-                            backPngBytes = backBytes;
-                            image.Base64DataBack = Convert.ToBase64String(backBytes);
+                            device.SetRenderTarget(viewTarget);
+                            device.Clear(Color.Transparent);
+                            FarmerRenderer.isDrawingForUI = true;
+                            viewBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone);
+                            captureState.PrepareFrame(facingDirection);
+                            farmer.FarmerRenderer.draw(viewBatch, farmer.FarmerSprite.CurrentAnimationFrame,
+                                farmer.FarmerSprite.CurrentFrame, farmer.FarmerSprite.SourceRect,
+                                new Vector2(96f, 56f), Vector2.Zero, 0.8f, Color.White, 0f, FarmerRenderScale, farmer);
+                            viewBatch.End();
                         }
+                        finally
+                        {
+                            if (previousTargets != null && previousTargets.Length > 0)
+                                device.SetRenderTargets(previousTargets);
+                            else
+                                device.SetRenderTarget(null);
+                        }
+                        using MemoryStream viewStream = new();
+                        viewTarget.SaveAsPng(viewStream, ImageWidth, ImageHeight);
+                        return viewStream.ToArray();
                     }
-                    finally
+                    catch (Exception ex)
                     {
-                        backBatch.Dispose();
-                        backTarget.Dispose();
+                        monitor?.Log(view + "-view capture failed: " + ex.Message, LogLevel.Trace);
+                        return Array.Empty<byte>();
                     }
                 }
-                catch (Exception ex)
-                {
-                    monitor?.Log("Back-view capture failed (front view still used): " + ex.Message, LogLevel.Trace);
-                }
 
-                SaveLatestDebugImages(pngBytes, backPngBytes);
+                backPngBytes = CaptureView(0, "Back");
+                if (backPngBytes.Length > 0)
+                    image.Base64DataBack = Convert.ToBase64String(backPngBytes);
+                byte[] sidePngBytes = CaptureView(1, "Side");
+                if (sidePngBytes.Length > 0)
+                    image.Base64DataSide = Convert.ToBase64String(sidePngBytes);
 
+                SaveLatestDebugImages(pngBytes, backPngBytes, sidePngBytes);
                 reason = "ok";
                 return true;
             }
@@ -522,7 +517,7 @@ namespace OutfitReactions.Ai
             }
         }
 
-        private void SaveLatestDebugImages(byte[] frontPngBytes, byte[] backPngBytes)
+        private void SaveLatestDebugImages(byte[] frontPngBytes, byte[] backPngBytes, byte[] sidePngBytes)
         {
             if (isDebugLoggingEnabled?.Invoke() != true || string.IsNullOrWhiteSpace(debugImageDirectory))
                 return;
@@ -533,12 +528,17 @@ namespace OutfitReactions.Ai
 
                 string frontPath = Path.Combine(debugImageDirectory, "last-outfit-front.png");
                 string backPath = Path.Combine(debugImageDirectory, "last-outfit-back.png");
+                string sidePath = Path.Combine(debugImageDirectory, "last-outfit-side.png");
 
                 File.WriteAllBytes(frontPath, frontPngBytes ?? Array.Empty<byte>());
                 if (backPngBytes != null && backPngBytes.Length > 0)
                     File.WriteAllBytes(backPath, backPngBytes);
                 else if (File.Exists(backPath))
                     File.Delete(backPath);
+                if (sidePngBytes.Length > 0)
+                    File.WriteAllBytes(sidePath, sidePngBytes);
+                else if (File.Exists(sidePath))
+                    File.Delete(sidePath);
 
                 monitor?.Log("[FS VISION DEBUG] Saved the latest exact AI vision capture to '" + debugImageDirectory + "'. Files are overwritten on each capture.", LogLevel.Info);
             }

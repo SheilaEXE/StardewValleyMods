@@ -93,7 +93,7 @@ namespace OutfitReactions.Ai
             // Vision / no-vision evidence rules (kept; only stated once).
             if (context.HasVisionImage)
             {
-                builder.AppendLine("Attached front/back images are visual evidence for the farmer's clear outfit silhouette, large accessories, overall style, and broad clothing colors. Use equipped support data as the authority for named items and confirmed colors. Hair is not a hat or part of the clothing palette; ignore scenery and uncertain details. Never mention images, screenshots, PNGs, or pixels in dialogue.");
+                builder.AppendLine("Attached front/back/side images are visual evidence for the farmer's clear outfit silhouette, large accessories, overall style, and broad clothing colors. Use equipped support data as the authority for named items and confirmed colors. Hair is not a hat or part of the clothing palette; ignore scenery and uncertain details. Never mention images, screenshots, PNGs, or pixels in dialogue.");
                 if (context.IsAccessoryChange)
                     builder.AppendLine("The noticed change is a Fashion Sense accessory (large back items, wings, backpacks, umbrellas, decorations, earrings, etc.; ignore makeup-like accessories). If it is too tiny or unclear to identify, do not guess: set needsClarification to true and make text a natural in-character line meaning 'there is something different about your look today, but I cannot quite identify it.'");
             }

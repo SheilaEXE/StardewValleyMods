@@ -121,6 +121,7 @@ namespace OutfitReactions.Ai
         // Any narrative key NOT listed here is still emitted, just after the scene sections.
         private static readonly string[] CoreNarrativeOrder =
         {
+            "CanonicalPersonality",
             "CoreEssence",
             "EmotionalCore",
             "VoiceAndSpeech",
@@ -135,6 +136,14 @@ namespace OutfitReactions.Ai
             if (!profile.NarrativeProfile.TryGetValue(key, out string value) || string.IsNullOrWhiteSpace(value))
                 return false;
 
+            // Imported personality text is the complete character description.
+            if (string.Equals(key, "CanonicalPersonality", StringComparison.OrdinalIgnoreCase))
+            {
+                builder.AppendLine("Canonical personality:");
+                builder.AppendLine(value);
+                return true;
+            }
+
             AppendSection(builder, HumanizeKey(key), Clean(value), NarrativeMaxChars(key));
             return true;
         }
@@ -146,6 +155,9 @@ namespace OutfitReactions.Ai
 
             if (!profile.NarrativeProfile.TryGetValue(key, out string narrativeValue) || string.IsNullOrWhiteSpace(narrativeValue))
                 return false;
+
+            if (string.Equals(key, "CanonicalPersonality", StringComparison.OrdinalIgnoreCase))
+                return true;
 
             if (allowGuardrails && IsGuardrailKey(key))
                 return true;

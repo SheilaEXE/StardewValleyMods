@@ -108,6 +108,8 @@ namespace OutfitReactions.Ai
                     };
                     if (visionImage.HasBackImage)
                         contentParts.Add(new { type = "input_image", image_url = visionImage.ToBackDataUri() });
+                    if (visionImage.HasSideImage)
+                        contentParts.Add(new { type = "input_image", image_url = visionImage.ToSideDataUri() });
 
                     input = new object[]
                     {
@@ -149,6 +151,8 @@ namespace OutfitReactions.Ai
                     };
                     if (visionImage.HasBackImage)
                         userParts.Add(new { type = "image_url", image_url = new { url = visionImage.ToBackDataUri() } });
+                    if (visionImage.HasSideImage)
+                        userParts.Add(new { type = "image_url", image_url = new { url = visionImage.ToSideDataUri() } });
                     userContent = userParts.ToArray();
                 }
 
@@ -347,6 +351,17 @@ namespace OutfitReactions.Ai
                             ["data"] = visionImage.Base64DataBack
                         }
                     });
+                if (visionImage.HasSideImage)
+                    contentParts.Add(new Dictionary<string, object>
+                    {
+                        ["type"] = "image",
+                        ["source"] = new Dictionary<string, object>
+                        {
+                            ["type"] = "base64",
+                            ["media_type"] = visionImage.MimeType,
+                            ["data"] = visionImage.Base64DataSide
+                        }
+                    });
                 userContent = contentParts.ToArray();
             }
             else
@@ -425,6 +440,8 @@ namespace OutfitReactions.Ai
                 parts.Add(new Dictionary<string, object> { ["inline_data"] = new Dictionary<string, object> { ["mime_type"] = visionImage.MimeType, ["data"] = visionImage.Base64Data } });
                 if (visionImage.HasBackImage)
                     parts.Add(new Dictionary<string, object> { ["inline_data"] = new Dictionary<string, object> { ["mime_type"] = visionImage.MimeType, ["data"] = visionImage.Base64DataBack } });
+                if (visionImage.HasSideImage)
+                    parts.Add(new Dictionary<string, object> { ["inline_data"] = new Dictionary<string, object> { ["mime_type"] = visionImage.MimeType, ["data"] = visionImage.Base64DataSide } });
             }
 
             Dictionary<string, object> generationConfig = new()

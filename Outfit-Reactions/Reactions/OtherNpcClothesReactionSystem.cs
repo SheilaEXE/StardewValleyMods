@@ -39,7 +39,6 @@ namespace OutfitReactions
         private int discoveryScanTimer;
         private const int DiscoveryScanIntervalTicks = 6; // ~10 scans/sec
 
-        private const long NoticeRollIntervalMilliseconds = 1000;
         private const int FailedPromptCooldownTicks = 900;
         private const int CancelledReactionCooldownTicks = 600;
         private const float OutfitNoticePauseDistance = 96f;       // roughly one tile / adjacent interaction distance
@@ -55,7 +54,7 @@ namespace OutfitReactions
         private readonly HashSet<string> festivalRollAttemptedNpcsThisOutfit = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, PendingPrompt> pendingPrompts = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int> rollCooldowns = new(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, long> nextNoticeRollAt = new(StringComparer.OrdinalIgnoreCase);
+        private readonly HashSet<string> noticeRollAttemptedInRange = new(StringComparer.OrdinalIgnoreCase);
 
         public OtherNpcClothesReactionSystem(
             IMonitor monitor,
@@ -102,7 +101,7 @@ namespace OutfitReactions
             festivalRollAttemptedNpcsThisOutfit.Clear();
             pendingPrompts.Clear();
             rollCooldowns.Clear();
-            nextNoticeRollAt.Clear();
+            noticeRollAttemptedInRange.Clear();
             peekingController.Clear();
         }
 
@@ -115,7 +114,7 @@ namespace OutfitReactions
             festivalRollAttemptedNpcsThisOutfit.Clear();
             pendingPrompts.Clear();
             rollCooldowns.Clear();
-            nextNoticeRollAt.Clear();
+            noticeRollAttemptedInRange.Clear();
             peekingController.Clear();
             // Force the next Update() call to run the discovery scan immediately instead of
             // waiting out the throttle interval on top of the 200ms delay already applied before
@@ -138,10 +137,10 @@ namespace OutfitReactions
             romanticApproachController.Update();
             UpdateRollCooldowns();
             UpdatePendingPrompts(config);
+            RearmNoticeRollsOutsideRange(config);
 
             if (!config.EnableNpcOutfitReactions)
             {
-                nextNoticeRollAt.Clear();
                 return;
             }
 
@@ -151,13 +150,11 @@ namespace OutfitReactions
             // emotes, looking, and outfit dialogue just because the NPC has hearts.
             if (hasNoticeableCurrentFashionSenseAppearance?.Invoke() != true)
             {
-                nextNoticeRollAt.Clear();
                 return;
             }
 
             if (Game1.activeClickableMenu != null)
             {
-                nextNoticeRollAt.Clear();
                 return;
             }
 
@@ -173,7 +170,6 @@ namespace OutfitReactions
             if (newVisualChance <= 0 && repeatedVisualChance <= 0
                 && !config.RomanticPartnersAlwaysNoticeOutfitChanges)
             {
-                nextNoticeRollAt.Clear();
                 return;
             }
 
@@ -190,12 +186,9 @@ namespace OutfitReactions
             // competition create new notices while the player is actively participating.
             if (shouldDeferAutomaticNotices?.Invoke() == true)
             {
-                nextNoticeRollAt.Clear();
                 return;
             }
 
-            long now = Environment.TickCount64;
-            HashSet<string> eligibleNpcs = new(StringComparer.OrdinalIgnoreCase);
             foreach (NPC npc in NpcContextResolver.GetCurrentLocationNpcs().ToList())
             {
                 if (!IsValidNpc(npc))
@@ -260,10 +253,10 @@ namespace OutfitReactions
                 if (DistanceToPlayer(npc) > npcNoticeDistance)
                     continue;
 
-                // Walking villagers keep their peeking behavior; standing villagers and romantic
-                // partners must also face the player. Both use the same once-per-second chance.
+                // Every NPC must face the player, including villagers walking their schedule.
+                // Entering from behind leaves the single attempt available until they can see us.
                 bool walkingVillager = !romanticPartner && npcIsWalking;
-                if (!walkingVillager && !IsNpcFacingPlayer(npc))
+                if (!IsNpcFacingPlayer(npc))
                     continue;
 
                 if (!HasLineOfSightToPlayer(npc))
@@ -272,8 +265,10 @@ namespace OutfitReactions
                 if (rollCooldowns.TryGetValue(npc.Name, out int cooldown) && cooldown > 0)
                     continue;
 
-                eligibleNpcs.Add(npc.Name);
-                if (!TryRollNotice(npc.Name, chance, now))
+                if (!noticeRollAttemptedInRange.Add(npc.Name))
+                    continue;
+
+                if (random.Next(100) >= chance)
                     continue;
 
                 if (walkingVillager)
@@ -289,27 +284,22 @@ namespace OutfitReactions
                 TryStartReaction(npc, config, romanticPartner, npcIsWalking);
             }
 
-            // Time outside sight/range does not count toward the next one-second attempt.
-            foreach (string npcName in nextNoticeRollAt.Keys.ToList())
-            {
-                if (!eligibleNpcs.Contains(npcName))
-                    nextNoticeRollAt.Remove(npcName);
-            }
         }
 
-        private bool TryRollNotice(string npcName, int chance, long now)
+        private void RearmNoticeRollsOutsideRange(ModConfig config)
         {
-            if (!nextNoticeRollAt.TryGetValue(npcName, out long nextRollAt))
+            // Facing away, opening a menu, and losing sight behind a wall do not grant
+            // another roll. Only leaving the physical radius (or map) rearms the attempt.
+            foreach (string npcName in noticeRollAttemptedInRange.ToList())
             {
-                nextNoticeRollAt[npcName] = now + NoticeRollIntervalMilliseconds;
-                return false;
+                NPC npc = Game1.currentLocation.characters
+                    .FirstOrDefault(character => string.Equals(character.Name, npcName, StringComparison.OrdinalIgnoreCase));
+                float radius = npc != null && isRomanticPartner?.Invoke(npc) == true
+                    ? RomanticPartnerApproachController.NoticeDistance
+                    : Math.Max(64f, config.OutfitNoticeDistance);
+                if (npc == null || npc.currentLocation != Game1.player.currentLocation || DistanceToPlayer(npc) > radius)
+                    noticeRollAttemptedInRange.Remove(npcName);
             }
-
-            if (now < nextRollAt)
-                return false;
-
-            nextNoticeRollAt[npcName] = now + NoticeRollIntervalMilliseconds;
-            return random.Next(100) < chance;
         }
 
         private bool IsValidNpc(NPC npc)
